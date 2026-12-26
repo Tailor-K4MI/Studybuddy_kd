@@ -1,4 +1,4 @@
-# Day 05: Chat History in LLMs
+# Day 06: Chat History in LLMs
 ---
 ![Chat History](<images/Chat History.png>)
 ---
