@@ -4,7 +4,7 @@
 A practical guide to structuring reusable prompts with **Prompt Templates** and understanding when to build a deterministic **AI Workflow** versus an autonomous **AI Agent**.
 
 ---
-![Prompt templates](<images/Prompt Templates.png>)
+![Prompt templates](<images/Prompt templates.png>)
 
 ## 1. Prompt Templates
 
