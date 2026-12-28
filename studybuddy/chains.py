@@ -4,13 +4,16 @@ from studybuddy.llm import get_llm
 
 llm = get_llm()
 
-# def explain_chain(level, topic):
+
 explain = ChatPromptTemplate.from_messages([
     ("system", "You explain topics to a {level} learner in under 120 words."),
     ("human", "Explain {topic}."),
 ])
 explain_chain = explain | llm | StrOutputParser()    
-print(explain_chain.invoke({"level": "school", "topic": "embeddings"}))
+
+def get_explain_chain(level: str, topic:str):
+    reply = explain_chain.invoke({"level": level, "topic": topic})
+    return reply
 
 # Step 2 of the workflow: explanation -> revision points
 points = ChatPromptTemplate.from_template(
@@ -18,6 +21,8 @@ points = ChatPromptTemplate.from_template(
 )
 study_chain = explain_chain | (lambda text: {"text": text}) | points | llm | StrOutputParser()
 
-topics = [{"level": "college", "topic": t} for t in ["tokens", "temperature", "context window", "back tracking"]]
-for result in study_chain.batch(topics):
-    print(result, "\n---")
+def get_topic_chain(level:str , topic: list):
+    topics = [{"level": level, "topic": t} for t in topic]    
+    reply = study_chain.batch(topics)
+
+    return reply
