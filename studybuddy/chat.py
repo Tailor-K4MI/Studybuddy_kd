@@ -9,39 +9,35 @@ system_prompt = SystemMessage(
 )
 chat_history: list[BaseMessage] = []
 
-print("StudyBuddy ready! Type 'clear' to reset memory, or 'quit'/'exit' to stop.\n")
+# print("StudyBuddy ready! Type 'clear' to reset memory, or 'quit'/'exit' to stop.\n")
 
-while True:
-    try:
-        text = input("You: ").strip()
-    except (KeyboardInterrupt, EOFError):
-        print("\nGoodbye!")
-        break
+def get_llm_response(user_msg):
+    global chat_history
+    
+    if not user_msg:
+        return
 
-    if not text:
-        continue
+    if user_msg.lower() in {"quit", "exit"}:
+        return("Goodbye!")
+        
 
-    if text.lower() in {"quit", "exit"}:
-        print("Goodbye!")
-        break
-
-    if text.lower() == "clear":
+    if user_msg.lower() == "clear":
         chat_history.clear()
-        print("StudyBuddy: Memory cleared! What should we study next?\n")
-        continue
+        return("StudyBuddy: Memory cleared! What should we study next?\n")
+        
 
     # Build the payload with the system prompt pinned at index 0
-    user_msg = HumanMessage(content=text)
+    # user_msg = HumanMessage(content=text)
     messages = [system_prompt, *chat_history, user_msg]
 
     try:
         reply = llm.invoke(messages)
     except Exception as e:
-        print(f"StudyBuddy (error): {e}\n")
-        continue
+        return(f"StudyBuddy (error): {e}\n")
+        
 
     # Only update history after a successful reply, then enforce sliding window
     chat_history.extend([user_msg, reply])
     chat_history = chat_history[-(MAX_TURNS * 2) :]
 
-    print(f"StudyBuddy: {reply.content}\n")
+    return (reply.content)
