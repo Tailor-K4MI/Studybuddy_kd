@@ -1,4 +1,4 @@
-# Day 09: Vector Stores, Indexing & Retrievers (Similarity vs. MMR)
+# Day 10: Vector Stores, Indexing & Retrievers (Similarity vs. MMR)
 
 ![Vector Stores and Retrievers](<images/Vector Stores and Retrievers.png>)
 
