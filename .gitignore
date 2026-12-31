@@ -1,6 +1,9 @@
 # Environment variables & secrets
 .env
 
+# chroma_db
+chroma_db/
+
 # Virtual environments
 .venv/
 venv/
