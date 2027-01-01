@@ -17,23 +17,10 @@ def split_docs(pdf):
 def get_embeddings():
     return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
-pdf = load_all("data")
-chunks = split_docs(pdf)
 
-if not chunks:
-    raise ValueError("No documents loaded from 'data'.")
-
-emb = get_embeddings()    
-
-a, b, c = emb.embed_documents(["Data extraction", "Data ingestion", "I love dogs"])
 
 def cosine(x, y):
     return np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y))
-
-# To check the similarity between the topics meaning
-# print(f'''(Data extraction, Data ingestion) : {cosine(a, b)}, 
-#         (Data extraction, I love dogs) : {cosine(a, c)}, 
-#         (Data ingestion, I love dogs) : {cosine(b, c)}''')   # the first pair should score higher
 
 
 store = Chroma(
@@ -62,9 +49,7 @@ def build_index(store, pdf):
 
     return added_chunks
 
-# run to store the created index of the document 
-created_chunks = build_index(store, pdf)
-print(created_chunks)
+
 
 
 def get_retriever():
@@ -79,15 +64,34 @@ def get_diverse():
         "lambda_mult": 0.5, # 1.0 = pure relevance, 0.0 = max diversity
     },
 )
+if __name__ == "__main__":
+    pdf = load_all("data/Understanding_ETL_Data_Pipelines_for_Modern_Data_Architectures.pdf")
+    chunks = split_docs(pdf)
 
-query = "What is data ingestion?"
+    if not chunks:
+        raise ValueError("No documents loaded from 'data'.")
 
-retriever = get_retriever()
-print("=== Similarity ===")
-for doc in retriever.invoke(query):
-    print(doc.metadata.get("source"), "|", doc.page_content[:1200], "\n")
+    emb = get_embeddings()    
 
-diverse = get_diverse()
-print("=== MMR ===")
-for doc in diverse.invoke(query):
-    print(doc.metadata.get("source"), "|", doc.page_content[:1200], "\n")
+    a, b, c = emb.embed_documents(["Data extraction", "Data ingestion", "I love dogs"])    
+    # To check the similarity between the topics meaning
+    # print(f'''(Data extraction, Data ingestion) : {cosine(a, b)}, 
+    #         (Data extraction, I love dogs) : {cosine(a, c)}, 
+    #         (Data ingestion, I love dogs) : {cosine(b, c)}''')   # the first pair should score higher
+    
+    
+    # run to store the created index of the document 
+    created_chunks = build_index(store, pdf)
+    #print(created_chunks)
+
+    query = "What is data ingestion?"
+
+    retriever = get_retriever()
+    print("=== Similarity ===")
+    for doc in retriever.invoke(query):
+        print(doc.metadata.get("source"), "|", doc.page_content[:1200], "\n")
+
+    diverse = get_diverse()
+    print("=== MMR ===")
+    for doc in diverse.invoke(query):
+        print(doc.metadata.get("source"), "|", doc.page_content[:1200], "\n")
